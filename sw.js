@@ -30,7 +30,9 @@ const urlsToCache = [
 	'/simbolos-aesthetic/',
 	'/generador-qr/',
 	'/qr-wifi/',
-	'/qr-whatsapp/'
+	'/qr-whatsapp/',
+	'/aviso-legal/',
+	'/privacidad/'
 ];
 
 // Si la red tarda más que esto y hay copia guardada, se muestra la copia (conexiones muy lentas)

@@ -304,7 +304,8 @@ function lastModified(file) {
 function writeSitemap() {
   const urls = orderedPages().map(({ href, file }) => {
     const navPage = NAV_PAGES.find((p) => p.href === href);
-    const priority = href === '/' ? '1.0' : navPage && navPage.section === 'generadores' ? '0.8' : '0.7';
+    // Las páginas que no están en el menú (aviso legal, privacidad) tienen menos prioridad
+    const priority = href === '/' ? '1.0' : !navPage ? '0.3' : navPage.section === 'generadores' ? '0.8' : '0.7';
     return [
       '  <url>',
       `    <loc>${SITE}${href}</loc>`,
