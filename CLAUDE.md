@@ -34,7 +34,7 @@ The app uses character mapping via `Map` objects to convert regular characters t
 
 Whole links (`https://...`), hashtags (`#tag`) and mentions (`@user`) are left unconverted so they keep working (`TAG_RE` in `app.js`).
 
-ñ and accented letters are split into letter + combining mark, the letter is mapped and the mark is put back. Styles in `NO_ACCENT_STYLES` (circled, squared, inverted, mono) keep the original letter because the mark renders badly there.
+ñ and accented letters stay unstyled in every style (`NO_ACCENT_STYLES` in `app.js` contains all of `MAPS`): on Android, a styled Unicode letter followed by a combining mark renders as an empty box. For the same reason, never write a styled letter + combining accent in the HTML (e.g. button labels): use the plain accented vowel (`𝐼𝑡á𝑙𝑖𝑐𝑎`, `𝔊ó𝔱𝔦𝔠𝔬`).
 
 ### Analytics (Simple Analytics)
 

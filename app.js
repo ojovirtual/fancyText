@@ -277,9 +277,10 @@ function mapPreservingTags(input, mapChar) {
 		.join('');
 }
 
-// Estilos en los que una tilde o virgulilla combinada queda mal: ahí se deja la letra original
-// (mono: en Windows, las letras de ancho completo con tilde salen como cuadraditos)
-const NO_ACCENT_STYLES = new Set(['circled', 'squared', 'inverted', 'mono']);
+// Estilos en los que la ñ y las letras con tilde se dejan normales: todos.
+// En Android, una letra Unicode con estilo seguida de una tilde combinada se ve como un recuadro
+// (en Windows pasa lo mismo con mono).
+const NO_ACCENT_STYLES = new Set(Object.keys(MAPS));
 
 function convert(input, style) {
 	const map = MAPS[style];
