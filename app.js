@@ -345,6 +345,9 @@ function toPlain(input) {
 function saveState() {
 	const currentValue = editor().value;
 	
+	// El editor vacío no cuenta como primer estado: deshacer nunca debe borrar lo escrito
+	if (history.length === 0 && !currentValue) return;
+	
 	// Solo guardamos si es diferente al último estado
 	if (history.length === 0 || history[historyIndex] !== currentValue) {
 		// Si no estamos al final del historial, eliminamos los estados posteriores
@@ -385,6 +388,7 @@ function applyStyleToSelection(style) {
 			converted = convert(text, style);
 		}
 		textarea.value = converted;
+		saveState();
 		toast(`Estilo ${getStyleName(style)} aplicado a todo el texto`);
 		return;
 	}
@@ -405,6 +409,7 @@ function applyStyleToSelection(style) {
 
 	const newText = text.substring(0, start) + convertedText + text.substring(end);
 	textarea.value = newText;
+	saveState();
 
 	// Mantener la selección en el texto convertido
 	const newEnd = start + convertedText.length;
@@ -442,6 +447,8 @@ function getStyleName(style) {
 
 // Función para deshacer
 function undo() {
+	// Lo escrito después del último estilo también es un paso
+	saveState();
 	if (historyIndex > 0) {
 		historyIndex--;
 		editor().value = history[historyIndex];
@@ -511,20 +518,7 @@ function bindUI() {
 	document.getElementById('copy')?.addEventListener('click', copyText);
 	document.getElementById('share')?.addEventListener('click', shareText);
 	
-	// Guardar estado inicial cuando el usuario empieza a escribir
 	const textarea = editor();
-	let isFirstInput = true;
-	
-	textarea.addEventListener('input', () => {
-		if (isFirstInput) {
-			// Guardamos el estado inicial vacío
-			if (history.length === 0) {
-				history.push('');
-				historyIndex = 0;
-			}
-			isFirstInput = false;
-		}
-	});
 	
 	// Copia manual (mantener pulsado en el móvil, Ctrl+C o menú contextual); el botón no dispara este evento
 	textarea.addEventListener('copy', () => {
