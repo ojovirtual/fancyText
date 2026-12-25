@@ -225,6 +225,12 @@ const MAPS = {
 		...Array.from({ length: 26 }, (_, i) => [97 + i, String.fromCodePoint(0x1D586 + i)])
 	]),
 
+	// Sans Bold Italic - A-Z (65-90), a-z (97-122): bloque continuo en Unicode
+	sansbolditalic: new Map([
+		...Array.from({ length: 26 }, (_, i) => [65 + i, String.fromCodePoint(0x1D63C + i)]),
+		...Array.from({ length: 26 }, (_, i) => [97 + i, String.fromCodePoint(0x1D656 + i)])
+	]),
+
 	// Small Caps - A-Z (65-90), a-z (97-122)
 	smallcaps: new Map([
 		// A-Z (mantener mayúsculas normales)
@@ -432,6 +438,7 @@ function getStyleName(style) {
 		sans: 'sans-serif',
 		sansbold: 'sans negrita',
 		sansitalic: 'sans cursiva',
+		sansbolditalic: 'sans negrita cursiva',
 		circled: 'círculos',
 		squared: 'cuadrados',
 		fraktur: 'gótico',
@@ -605,6 +612,51 @@ function initCopyItems() {
 	});
 }
 
+// --- Vista previa de la publicación (/negrita-facebook/) ---
+// Todo ocurre en el navegador: el texto no se guarda ni se envía
+function initPostPreview() {
+	const preview = document.getElementById('post-preview-text');
+	const textarea = editor();
+	if (!preview || !textarea) return;
+	const more = document.getElementById('post-preview-more');
+	const sample = preview.textContent;
+
+	const render = () => {
+		preview.textContent = textarea.value.trim() ? textarea.value : sample;
+		preview.classList.add('is-clamped');
+		more.hidden = preview.scrollHeight <= preview.clientHeight + 1;
+	};
+
+	// Los estilos, deshacer y las plantillas cambian el texto sin lanzar "input".
+	// Estos listeners se registran después de los de bindUI, así que leen el texto ya cambiado
+	textarea.addEventListener('input', render);
+	document.querySelectorAll('[data-style], #undo').forEach((btn) => btn.addEventListener('click', render));
+	textarea.addEventListener('keydown', () => setTimeout(render));
+	// En el móvil, el teclado y la barra del navegador también lanzan "resize":
+	// si ya se ha pulsado "Ver más", el texto sigue desplegado
+	window.addEventListener('resize', () => {
+		if (preview.classList.contains('is-clamped')) render();
+	});
+	more.addEventListener('click', () => {
+		preview.classList.remove('is-clamped');
+		more.hidden = true;
+	});
+
+	document.querySelectorAll('[data-template]').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			saveState();
+			textarea.value = btn.parentElement.firstElementChild.textContent;
+			saveState();
+			lastStyle = 'ninguno';
+			render();
+			textarea.scrollIntoView({ block: 'center' });
+			toast('Plantilla lista: cambia los datos por los tuyos');
+			trackEvent('usar_plantilla', { plantilla: btn.dataset.template });
+		});
+	});
+	render();
+}
+
 function toast(msg) {
 	const el = document.createElement('div');
 	el.className = 'toast';
@@ -621,4 +673,6 @@ window.addEventListener('DOMContentLoaded', () => {
 	if (editor()) bindUI();
 	initGallery();
 	initCopyItems();
+	// Después de bindUI(): la vista previa lee el texto que dejan sus botones
+	initPostPreview();
 });

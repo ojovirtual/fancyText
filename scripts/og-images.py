@@ -28,6 +28,7 @@ BLUE = (59, 130, 246)
 PAGES = [
     ('index', '𝐍𝐞𝐠𝐫𝐢𝐭𝐚𝐬 𝑦 𝐶𝑢𝑟𝑠𝑖𝑣𝑎𝑠', 'Negritas y cursivas para redes', 'Instagram · WhatsApp · TikTok · Facebook', {}),
     ('letras-bonitas-whatsapp', '𝓛𝓮𝓽𝓻𝓪𝓼 𝓑𝓸𝓷𝓲𝓽𝓪𝓼', 'Letras bonitas para WhatsApp', 'Negritas, cursivas y más estilos para tus chats', {}),
+    ('negrita-facebook', '𝗡𝗲𝗴𝗿𝗶𝘁𝗮 𝗙𝗮𝗰𝗲𝗯𝗼𝗼𝗸', 'Negrita para Facebook', 'Escribe, mira cómo queda y copia', {}),
     ('cursiva-instagram', '𝘊𝘶𝘳𝘴𝘪𝘷𝘢 𝘐𝘯𝘴𝘵𝘢𝘨𝘳𝘢𝘮', 'Cursiva para Instagram', 'Para tu bio, posts y comentarios', {}),
     ('letras-aesthetic', '𝒜𝑒𝓈𝓉𝒽𝑒𝓉𝒾𝒸 ✧', 'Letras aesthetic', 'Fuentes bonitas para copiar y pegar', {}),
     ('fuentes-tiktok', '𝗙𝘂𝗲𝗻𝘁𝗲𝘀 𝗧𝗶𝗸𝗧𝗼𝗸', 'Fuentes para TikTok', 'Letras para tu perfil y descripciones', {}),

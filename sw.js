@@ -1,20 +1,21 @@
-const CACHE_VERSION = '6.2.0';
+const CACHE_VERSION = '6.3.0';
 const CACHE_NAME = 'fancy-' + CACHE_VERSION;
 const SHARE_CACHE = 'share-store';
 const urlsToCache = [
 	'/',
 	'/index.html',
 	'/share.html',
-	'/styles.css?v=6.2.0',
-	'/app.js?v=6.2.0',
-	'/tools.js?v=6.2.0',
-	'/qr-core.js?v=6.2.0',
+	'/styles.css?v=6.3.0',
+	'/app.js?v=6.3.0',
+	'/tools.js?v=6.3.0',
+	'/qr-core.js?v=6.3.0',
 	'/manifest.webmanifest',
 	'/sitemap.xml',
 	'/robots.txt',
 	'/data/aesthetic-symbols.json',
 	// Landing pages
 	'/letras-bonitas-whatsapp/',
+	'/negrita-facebook/',
 	'/cursiva-instagram/',
 	'/letras-aesthetic/',
 	'/fuentes-tiktok/',

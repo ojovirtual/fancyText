@@ -32,7 +32,7 @@ The app uses character mapping via `Map` objects to convert regular characters t
 - Italic: Mathematical Italic characters (𝑨-𝒛)  
 - Monospace: Fullwidth characters (Ａ-ｚ, ０-９)
 
-`frakturbold` (bold Fraktur, U+1D56C) is only offered in `/letras-goticas/` and `/letras-aesthetic/`; it has no button in the editor pages.
+`frakturbold` (bold Fraktur, U+1D56C) is only offered in `/letras-goticas/` and `/letras-aesthetic/`; it has no button in the editor pages. `sansbolditalic` (sans bold italic, U+1D63C) is only offered in `/negrita-facebook/`.
 
 Whole links (`https://...`), hashtags (`#tag`) and mentions (`@user`) are left unconverted so they keep working (`TAG_RE` in `app.js`).
 
@@ -47,6 +47,16 @@ These two pages have no `#editor`: the visitor types once in `#gallery-input` an
 - `[data-copy]` buttons (`initCopyItems()`): `self` copies the button's own text (alphabet letters), `row` copies the first child of the row. `data-origen` is required
 - The HTML already contains the sample (`data-sample`) converted, so it shows without JavaScript. Generate styled text with the functions in `app.js`, not by hand
 
+### Post preview and templates (`/negrita-facebook/`)
+
+An editor page with only six styles, plus a live preview of the post and ready-made templates (`initPostPreview()` in `app.js`).
+
+- `#post-preview-text` mirrors `#editor`; its HTML content is the sample shown while the editor is empty. Text over five lines is clamped and `#post-preview-more` ("Ver más") expands it
+- `initPostPreview()` must run after `bindUI()`: its listeners read the text already changed by the style and undo buttons
+- `[data-template]` buttons load the first child of their row (`.template-text`) into the editor. Write its lines without indentation in the HTML: spaces would be copied. Generate the bold text with `convert()`, not by hand
+- The preview is a generic card on purpose: no Facebook logos, icons or copied design
+- The compatibility table only contains what has been tested by hand, with the date of the test
+
 ### Analytics (Simple Analytics)
 
 `update-nav.js` puts the script and the `sa_event` queue stub in the `<head>` of every page. Never add the tag by hand. `share.html` has no analytics on purpose: it receives text shared by the user.
@@ -58,6 +68,7 @@ These two pages have no `#editor`: the visitor types once in `#gallery-input` an
 | `copiar` | Successful copy | `origen`: `boton`, `manual`, `boton_compartir` (editor: share unavailable, text copied instead), `espacio_invisible`, `invertir_texto`, `separadores`, `simbolos`, `vikingas`, `enlace_whatsapp`, `galeria`, `abecedario`, `ejemplo`. The editor, the gallery and the alphabets also send `estilo` |
 | `compartir` | `navigator.share` resolves (not when cancelled) | `origen`: `editor`, `vikingas`, `tarjeta_qr` |
 | `descargar_qr` | QR downloaded | `formato`: `png`, `svg`, `tarjeta` |
+| `usar_plantilla` | Template loaded into the editor | `plantilla`: `venta`, `alquiler`, `oferta`, `evento`, `horario`, `empleo`, `perdido`, `grupo` |
 | `banner_clic` | Sponsored banner clicked | `banner`: its `id` in `banner/bannerConfig.json` |
 
 If you add an event, a third-party service or any storage, update `/privacidad/`.
