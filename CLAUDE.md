@@ -55,7 +55,7 @@ An editor page with only six styles, plus a live preview of the post and ready-m
 - `initPostPreview()` must run after `bindUI()`: its listeners read the text already changed by the style and undo buttons
 - `[data-template]` buttons load the first child of their row (`.template-text`) into the editor. Write its lines without indentation in the HTML: spaces would be copied. Generate the bold text with `convert()`, not by hand
 - The preview is a generic card on purpose: no Facebook logos, icons or copied design
-- The compatibility table only contains what has been tested by hand, with the date of the test
+- The page has no compatibility table (where pasted bold works on Facebook) until each place has been tested by hand. Do not fill it from other websites
 
 ### Analytics (Simple Analytics)
 
