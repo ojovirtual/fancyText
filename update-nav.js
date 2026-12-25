@@ -7,6 +7,7 @@
  *    tomada de CACHE_VERSION en sw.js, para que los navegadores descarguen los cambios
  *  - Metadatos para redes sociales (Open Graph + Twitter) con la imagen de /og/<página>.png
  *  - Datos estructurados (WebApplication + BreadcrumbList) en las páginas que no tienen
+ *  - Simple Analytics en el <head> (no en share.html: recibe texto compartido por el usuario)
  *  - Bloque de herramientas relacionadas al final de cada página (enlaces internos)
  *  - sitemap.xml (lastmod según git) y la lista de páginas que precachea sw.js
  *
@@ -206,6 +207,23 @@ function syncRelated(content, file, eol) {
   return content.replace(/([ \t]*)<\/main>/, (m, indent) => block + eol + indent + '</main>');
 }
 
+// Simple Analytics en todas las páginas (en <head>, para poder enviar eventos antes de que cargue el script)
+const SA_START = '<!-- Analítica (generado por update-nav.js) -->';
+const SA_END = '<!-- /Analítica -->';
+
+function syncAnalytics(content, eol) {
+  content = removeBlock(content, SA_START, SA_END);
+  // Quita las etiquetas sueltas puestas a mano, para no contar dos veces cada visita
+  content = content.replace(/^[ \t]*<script[^>]*simpleanalyticscdn\.com\/latest\.js"[^>]*><\/script>[ \t]*\r?\n/gm, '');
+  const block = [
+    SA_START,
+    '<script>window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);window.sa_event.q?window.sa_event.q.push(a):window.sa_event.q=[a]};</script>',
+    '<script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>',
+    SA_END
+  ].map((line) => '  ' + line).join(eol);
+  return content.replace(/[ \t]*<\/head>/, () => block + eol + '</head>');
+}
+
 function updateFile(file) {
   const filePath = path.join(ROOT, file);
   let content = fs.readFileSync(filePath, 'utf8');
@@ -236,6 +254,7 @@ function updateFile(file) {
 
   content = content.replace(/alpinejs@[^/]+\/dist/g, `alpinejs@${ALPINE_VERSION}/dist`);
   content = versionAssets(content);
+  content = syncAnalytics(content, eol);
 
   if (file !== '404.html') {
     content = syncSocial(content, file, eol);

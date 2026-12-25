@@ -40,6 +40,10 @@
 
   <!-- Alpine.js -->
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.4/dist/cdn.min.js"></script>
+  <!-- Analítica (generado por update-nav.js) -->
+  <script>window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);window.sa_event.q?window.sa_event.q.push(a):window.sa_event.q=[a]};</script>
+  <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
+  <!-- /Analítica -->
 </head>
 <body>
   <nav class="main-nav" x-data="{ mobileOpen: false }">
@@ -335,6 +339,5 @@
     }
   </script>
   <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js'); }); }</script>
-  <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
 </body>
 </html>
