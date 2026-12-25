@@ -277,26 +277,29 @@ function mapPreservingTags(input, mapChar) {
 		.join('');
 }
 
-function convert(input, map) {
-	return mapPreservingTags(input, (ch) => {
-		// Buscar por código de carácter
-		const charCode = ch.charCodeAt(0);
-		const mapped = map.get(charCode);
+// Estilos en los que una tilde o virgulilla combinada queda mal: ahí se deja la letra original
+const NO_ACCENT_STYLES = new Set(['circled', 'squared', 'inverted']);
+
+function convert(input, style) {
+	const map = MAPS[style];
+	return mapPreservingTags(input.normalize('NFC'), (ch) => {
+		const mapped = map.get(ch.codePointAt(0));
 		if (mapped) return mapped;
+		if (NO_ACCENT_STYLES.has(style)) return ch;
 
-		// Caracteres especiales españoles - mantener sin cambio
-		if ('ñÑáéíóúüÁÉÍÓÚÜ¿¡'.includes(ch)) return ch;
-
-		return ch;
+		// ñ, á, ü...: se separa la letra de su marca, se convierte la letra y se vuelve a poner la marca
+		const [base, ...marks] = ch.normalize('NFD');
+		const mappedBase = marks.length ? map.get(base.codePointAt(0)) : null;
+		return mappedBase ? mappedBase + marks.join('') : ch;
 	});
 }
 
 // Función especial para estilos con caracteres combinantes (strikethrough, underline)
 function convertWithCombining(input, combiningChar) {
 	return mapPreservingTags(input, (ch) => {
-		// Espacios sin combinar
 		if (ch === ' ' || ch === '\n' || ch === '\t') return ch;
-		// Añadir carácter combinante después de cada carácter
+		// Las marcas sueltas (tilde de una ñ ya en negrita) no llevan su propia raya
+		if (/\p{M}/u.test(ch)) return ch;
 		return ch + combiningChar;
 	});
 }
@@ -326,7 +329,8 @@ function toPlain(input) {
 			const isInverted = chars.some((ch) => invertedOnly.has(ch));
 			return chars.map((ch) => inverse.get(ch) || (isInverted && invertedAscii.get(ch)) || ch).join('');
 		})
-		.join('');
+		.join('')
+		.normalize('NFC'); // la ñ y las tildes vuelven a ser un solo carácter
 }
 
 // Guardar estado en el historial
@@ -370,7 +374,7 @@ function applyStyleToSelection(style) {
 		} else if (style === 'underline') {
 			converted = convertWithCombining(text, '\u0332');
 		} else {
-			converted = convert(text, MAPS[style]);
+			converted = convert(text, style);
 		}
 		textarea.value = converted;
 		toast(`Estilo ${getStyleName(style)} aplicado a todo el texto`);
@@ -388,7 +392,7 @@ function applyStyleToSelection(style) {
 	} else if (style === 'underline') {
 		convertedText = convertWithCombining(selectedText, '\u0332');
 	} else {
-		convertedText = convert(selectedText, MAPS[style]);
+		convertedText = convert(selectedText, style);
 	}
 
 	const newText = text.substring(0, start) + convertedText + text.substring(end);
