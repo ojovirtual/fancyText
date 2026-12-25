@@ -38,6 +38,8 @@ Whole links (`https://...`), hashtags (`#tag`) and mentions (`@user`) are left u
 
 ñ and accented letters stay unstyled in every style (`NO_ACCENT_STYLES` in `app.js` contains all of `MAPS`): on Android, a styled Unicode letter followed by a combining mark renders as an empty box. For the same reason, never write a styled letter + combining accent in the HTML (e.g. button labels): use the plain accented vowel (`𝐼𝑡á𝑙𝑖𝑐𝑎`, `𝔊ó𝔱𝔦𝔠𝔬`).
 
+For the same reason, a styled letter never carries an underline or strikethrough mark (confirmed on Android: it renders as an empty box). The last button pressed wins: underline and strikethrough first turn styled letters back to normal (`unstyleLetters()`), and applying a style first removes the line. `smallcaps`, `superscript` and `inverted` are excluded (`NO_LINE_STYLES`): they use ordinary letters, and text like `m²` must not change.
+
 ### Gallery (`/letras-goticas/`, `/letras-aesthetic/`)
 
 These two pages have no `#editor`: the visitor types once in `#gallery-input` and sees the text in every style (`initGallery()` in `app.js`).

@@ -294,8 +294,24 @@ function mapPreservingTags(input, mapChar) {
 // (en Windows pasa lo mismo con mono).
 const NO_ACCENT_STYLES = new Set(Object.keys(MAPS));
 
+// Una letra con estilo y una raya (subrayado o tachado) no se pueden combinar: en Android sale un recuadro.
+// Gana lo último que se pulsa: la raya devuelve antes la letra a normal, y el estilo quita antes la raya.
+// Versalitas, superíndice e invertido quedan fuera: usan letras corrientes, y un "m²" escrito a mano no debe cambiar
+const NO_LINE_STYLES = new Set(Object.keys(MAPS).filter((style) => !['smallcaps', 'superscript', 'inverted'].includes(style)));
+const STYLED_LETTERS = new Map([...NO_LINE_STYLES].flatMap((style) =>
+	[...MAPS[style]].map(([charCode, styledChar]) => [styledChar, String.fromCharCode(charCode)])
+));
+
+function unstyleLetters(input) {
+	// Con el selector de emoji detrás (🅿️, Ⓜ️) es un emoji, no una letra con estilo
+	return input
+		.replace(/[^\x00-\x7F](?!\uFE0F)/gu, (ch) => STYLED_LETTERS.get(ch) || ch)
+		.normalize('NFC');
+}
+
 function convert(input, style) {
 	const map = MAPS[style];
+	if (NO_LINE_STYLES.has(style)) input = input.replace(/[\u0336\u0332]/g, '');
 	return mapPreservingTags(input.normalize('NFC'), (ch) => {
 		const mapped = map.get(ch.codePointAt(0));
 		if (mapped) return mapped;
@@ -310,7 +326,7 @@ function convert(input, style) {
 
 // Función especial para estilos con caracteres combinantes (strikethrough, underline)
 function convertWithCombining(input, combiningChar) {
-	return mapPreservingTags(input, (ch) => {
+	return mapPreservingTags(unstyleLetters(input), (ch) => {
 		if (ch === ' ' || ch === '\n' || ch === '\t') return ch;
 		// Las marcas sueltas (tilde de una ñ ya en negrita) no llevan su propia raya
 		if (/\p{M}/u.test(ch)) return ch;
