@@ -59,6 +59,13 @@ An editor page with only six styles, plus a live preview of the post and ready-m
 - The preview is a generic card on purpose: no Facebook logos, icons or copied design
 - The page has no compatibility table (where pasted bold works on Facebook) until each place has been tested by hand. Do not fill it from other websites
 
+### Affiliate notice after copying (`#after-copy`)
+
+Two-month trial of a Metricool affiliate link, only in `index.html` and `/cursiva-instagram/`. The `<aside id="after-copy">` sits right after `.actions`, starts `hidden` and is shown by `showAfterCopy()` after a successful tap on the copy button. Closing it lasts until the page is reloaded: nothing is stored on the device.
+
+- It must keep the word "Publicidad", the commission text and `rel="sponsored"`. No Metricool script, image or pixel: only a link
+- To remove it: delete the `<aside>` from both pages, `showAfterCopy()`, `initAfterCopy()` and their calls in `app.js`, the `.after-copy` rules in `styles.css`, the Metricool texts in `/aviso-legal/` and `/privacidad/`, and its events below
+
 ### Analytics (Simple Analytics)
 
 `update-nav.js` puts the script and the `sa_event` queue stub in the `<head>` of every page. Never add the tag by hand. `share.html` has no analytics on purpose: it receives text shared by the user.
@@ -72,6 +79,8 @@ An editor page with only six styles, plus a live preview of the post and ready-m
 | `descargar_qr` | QR downloaded | `formato`: `png`, `svg`, `tarjeta` |
 | `usar_plantilla` | Template loaded into the editor | `plantilla`: `venta`, `alquiler`, `oferta`, `evento`, `horario`, `empleo`, `perdido`, `grupo` |
 | `banner_clic` | Sponsored banner clicked | `banner`: its `id` in `banner/bannerConfig.json` |
+| `promo_vista` | Affiliate notice shown, once per page load | `promo`: `metricool` |
+| `promo_clic` | Affiliate link clicked | `promo`: `metricool` |
 
 If you add an event, a third-party service or any storage, update `/privacidad/`.
 

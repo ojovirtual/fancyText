@@ -493,6 +493,7 @@ async function copyText() {
 		await navigator.clipboard.writeText(text);
 		toast('¡Texto copiado al portapapeles!');
 		trackEvent('copiar', { origen: 'boton', estilo: lastStyle });
+		showAfterCopy();
 	} catch (err) {
 		toast('Error al copiar texto');
 	}
@@ -673,6 +674,34 @@ function initPostPreview() {
 	render();
 }
 
+// --- Aviso de afiliado después de copiar ---
+// Solo en las páginas que tienen #after-copy. No guarda nada en el dispositivo:
+// si se cierra, no vuelve a salir hasta recargar la página
+let promoClosed = false;
+let promoSeen = false;
+
+function showAfterCopy() {
+	const promo = document.getElementById('after-copy');
+	if (!promo || promoClosed) return;
+	promo.hidden = false;
+	if (promoSeen) return;
+	promoSeen = true;
+	trackEvent('promo_vista', { promo: promo.dataset.promo });
+}
+
+function initAfterCopy() {
+	const promo = document.getElementById('after-copy');
+	if (!promo) return;
+	promo.querySelector('a').addEventListener('click', () => {
+		trackEvent('promo_clic', { promo: promo.dataset.promo });
+	});
+	promo.querySelector('button').addEventListener('click', () => {
+		promoClosed = true;
+		promo.hidden = true;
+		document.getElementById('copy').focus();
+	});
+}
+
 function toast(msg) {
 	const el = document.createElement('div');
 	el.className = 'toast';
@@ -691,4 +720,5 @@ window.addEventListener('DOMContentLoaded', () => {
 	initCopyItems();
 	// Después de bindUI(): la vista previa lee el texto que dejan sus botones
 	initPostPreview();
+	initAfterCopy();
 });

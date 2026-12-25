@@ -1767,3 +1767,57 @@ select option {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/* Aviso de afiliado después de copiar */
+.after-copy {
+  position: relative;
+  margin-top: 16px;
+  padding: 14px 52px 14px 16px;
+  background: var(--textarea-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  line-height: 1.5;
+}
+
+.after-copy[hidden] {
+  display: none;
+}
+
+.after-copy p {
+  margin: 0;
+}
+
+/* En claro, --accent sobre blanco no llega al contraste mínimo (4,5:1) */
+.after-copy a {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 600;
+  color: #2563eb;
+}
+
+@media (prefers-color-scheme: dark) {
+  .after-copy a {
+    color: var(--accent);
+  }
+}
+
+.after-copy small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.after-copy button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 20px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+}

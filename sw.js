@@ -1,14 +1,14 @@
-const CACHE_VERSION = '6.3.1';
+const CACHE_VERSION = '6.4.0';
 const CACHE_NAME = 'fancy-' + CACHE_VERSION;
 const SHARE_CACHE = 'share-store';
 const urlsToCache = [
 	'/',
 	'/index.html',
 	'/share.html',
-	'/styles.css?v=6.3.1',
-	'/app.js?v=6.3.1',
-	'/tools.js?v=6.3.1',
-	'/qr-core.js?v=6.3.1',
+	'/styles.css?v=6.4.0',
+	'/app.js?v=6.4.0',
+	'/tools.js?v=6.4.0',
+	'/qr-core.js?v=6.4.0',
 	'/manifest.webmanifest',
 	'/sitemap.xml',
 	'/robots.txt',
