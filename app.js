@@ -278,7 +278,8 @@ function mapPreservingTags(input, mapChar) {
 }
 
 // Estilos en los que una tilde o virgulilla combinada queda mal: ahí se deja la letra original
-const NO_ACCENT_STYLES = new Set(['circled', 'squared', 'inverted']);
+// (mono: en Windows, las letras de ancho completo con tilde salen como cuadraditos)
+const NO_ACCENT_STYLES = new Set(['circled', 'squared', 'inverted', 'mono']);
 
 function convert(input, style) {
 	const map = MAPS[style];

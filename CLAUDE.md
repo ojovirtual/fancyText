@@ -34,7 +34,7 @@ The app uses character mapping via `Map` objects to convert regular characters t
 
 Whole links (`https://...`), hashtags (`#tag`) and mentions (`@user`) are left unconverted so they keep working (`TAG_RE` in `app.js`).
 
-ñ and accented letters are split into letter + combining mark, the letter is mapped and the mark is put back. Styles in `NO_ACCENT_STYLES` (circled, squared, inverted) keep the original letter because the mark renders badly there.
+ñ and accented letters are split into letter + combining mark, the letter is mapped and the mark is put back. Styles in `NO_ACCENT_STYLES` (circled, squared, inverted, mono) keep the original letter because the mark renders badly there.
 
 ### Analytics (Simple Analytics)
 
