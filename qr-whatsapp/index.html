@@ -521,6 +521,7 @@
         copied = document.execCommand('copy');
         document.body.removeChild(temp);
       }
+      if (copied) trackEvent('copiar', { origen: 'enlace_whatsapp' });
       button.textContent = copied ? '✅ Copiado' : '⚠️ Cópialo a mano';
       setTimeout(() => { button.textContent = '📋 Copiar'; }, 1500);
     }

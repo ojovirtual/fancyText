@@ -1,5 +1,6 @@
 [
   {
+    "id": "chatbots",
     "enabled": true,
     "desktopImage": "/banner/banner_chatbot_728x90.webp",
     "mobileImage": "/banner/banner_chatbot_320x50.webp",
@@ -16,6 +17,7 @@
     "openInNewTab": true
   },
   {
+    "id": "automia",
     "enabled": true,
     "desktopImage": "/banner/banner_automia_728x90.webp",
     "mobileImage": "/banner/banner_automia_320x50.webp",

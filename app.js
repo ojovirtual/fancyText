@@ -4,6 +4,19 @@ const editor = () => document.getElementById('editor');
 let history = [];
 let historyIndex = -1;
 
+// Último estilo aplicado (solo para la analítica)
+let lastStyle = 'ninguno';
+
+// Evento de Simple Analytics. Solo valores fijos definidos en el código: NUNCA texto del usuario,
+// enlaces, teléfonos ni nombres. Un fallo o un bloqueador no debe afectar a la página.
+function trackEvent(name, metadata) {
+	try {
+		if (typeof window.sa_event === 'function') window.sa_event(name, metadata);
+	} catch (e) {
+		// La analítica es opcional
+	}
+}
+
 // --- Mapeos Unicode por código de carácter ---
 const MAPS = {
 	// Mathematical Bold - A-Z (65-90), a-z (97-122), 0-9 (48-57)
@@ -340,6 +353,7 @@ function saveState() {
 
 // Aplicar estilo al texto seleccionado
 function applyStyleToSelection(style) {
+	lastStyle = style || 'plano';
 	const textarea = editor();
 	const start = textarea.selectionStart;
 	const end = textarea.selectionEnd;
@@ -435,6 +449,7 @@ async function copyText() {
 	try {
 		await navigator.clipboard.writeText(text);
 		toast('¡Texto copiado al portapapeles!');
+		trackEvent('copiar', { origen: 'boton', estilo: lastStyle });
 	} catch (err) {
 		toast('Error al copiar texto');
 	}
@@ -454,14 +469,17 @@ async function shareText() {
 				text,
 				title: 'Texto con estilo de FancyText'
 			});
+			trackEvent('compartir', { origen: 'editor' });
 		} else {
 			await navigator.clipboard.writeText(text);
 			toast('Compartir no disponible. Texto copiado al portapapeles.');
+			trackEvent('copiar', { origen: 'boton_compartir', estilo: lastStyle });
 		}
 	} catch (err) {
 		if (err.name !== 'AbortError') {
 			await navigator.clipboard.writeText(text);
 			toast('Error al compartir. Texto copiado al portapapeles.');
+			trackEvent('copiar', { origen: 'boton_compartir', estilo: lastStyle });
 		}
 	}
 }
@@ -493,6 +511,12 @@ function bindUI() {
 			}
 			isFirstInput = false;
 		}
+	});
+	
+	// Copia manual (mantener pulsado en el móvil, Ctrl+C o menú contextual); el botón no dispara este evento
+	textarea.addEventListener('copy', () => {
+		if (textarea.selectionStart === textarea.selectionEnd) return;
+		trackEvent('copiar', { origen: 'manual', estilo: lastStyle });
 	});
 	
 	// Atajos de teclado

@@ -311,6 +311,16 @@
       'S': '𐌔', 'T': '𐌕', 'U': 'ᚢ', 'V': 'ꓦ', 'W': 'ꓦ', 'X': '𐌑', 'Y': '𐌙', 'Z': '𐌆'
     };
 
+    // Evento de Simple Analytics. Solo valores fijos definidos en el código: NUNCA texto del usuario,
+    // enlaces, teléfonos ni nombres. Un fallo o un bloqueador no debe afectar a la página.
+    function trackEvent(name, metadata) {
+      try {
+        if (typeof window.sa_event === 'function') window.sa_event(name, metadata);
+      } catch (e) {
+        // La analítica es opcional
+      }
+    }
+
     function convertirVikingo() {
       const input = document.getElementById('input-vikingo').value;
       const output = input.split('').map(char => mappingVikingo[char] || char).join('');
@@ -321,6 +331,7 @@
       const output = document.getElementById('output-vikingo');
       if (!output.value) return;
       navigator.clipboard.writeText(output.value).then(() => {
+        trackEvent('copiar', { origen: 'vikingas' });
         const btn = document.getElementById('copy-vikingo');
         const original = btn.innerHTML;
         btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></svg> Copiado';
@@ -332,9 +343,10 @@
       const text = document.getElementById('output-vikingo').value;
       if (!text) return;
       if (navigator.share) {
-        navigator.share({ text });
+        // Cancelar el diálogo rechaza la promesa: no es un error ni cuenta como compartido
+        navigator.share({ text }).then(() => trackEvent('compartir', { origen: 'vikingas' })).catch(() => {});
       } else {
-        navigator.clipboard.writeText(text);
+        navigator.clipboard.writeText(text).then(() => trackEvent('copiar', { origen: 'vikingas' })).catch(() => {});
       }
     }
   </script>

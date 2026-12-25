@@ -1,5 +1,15 @@
 // tools.js - Lógica para herramientas satélite
 
+// Evento de Simple Analytics. Solo valores fijos definidos en el código: NUNCA texto del usuario,
+// enlaces, teléfonos ni nombres. Un fallo o un bloqueador no debe afectar a la página.
+function trackEvent(name, metadata) {
+	try {
+		if (typeof window.sa_event === 'function') window.sa_event(name, metadata);
+	} catch (e) {
+		// La analítica es opcional
+	}
+}
+
 // ============================================
 // 1. CONTADOR DE CARACTERES
 // ============================================
@@ -61,6 +71,7 @@ export function initInvisibleSpaces() {
 
 			try {
 				await navigator.clipboard.writeText(char);
+				trackEvent('copiar', { origen: 'espacio_invisible' });
 				const originalText = btn.textContent;
 				btn.textContent = '¡Copiado!';
 				btn.style.background = '#10b981';
@@ -131,6 +142,7 @@ export function initTextInverter() {
 		copyBtn.addEventListener('click', async () => {
 			try {
 				await navigator.clipboard.writeText(output.value);
+				trackEvent('copiar', { origen: 'invertir_texto' });
 				const originalText = copyBtn.textContent;
 				copyBtn.textContent = '¡Copiado!';
 				setTimeout(() => copyBtn.textContent = originalText, 1500);
@@ -174,6 +186,7 @@ export function initSeparators() {
 			const separator = btn.previousElementSibling.textContent;
 			try {
 				await navigator.clipboard.writeText(separator);
+				trackEvent('copiar', { origen: 'separadores' });
 				const originalText = btn.textContent;
 				btn.textContent = '¡Copiado!';
 				btn.style.background = '#10b981';
@@ -239,6 +252,7 @@ export async function initAestheticSymbols() {
 				copyBtn.addEventListener('click', async () => {
 					try {
 						await navigator.clipboard.writeText(symbol);
+						trackEvent('copiar', { origen: 'simbolos' });
 						const originalText = copyBtn.textContent;
 						copyBtn.textContent = '¡Copiado!';
 						copyBtn.style.background = '#10b981';

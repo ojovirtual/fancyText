@@ -24,6 +24,14 @@
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
       }
+      // El banner se añade después de cargar la página: los eventos automáticos de Simple Analytics no lo ven
+      link.addEventListener('click', function () {
+        try {
+          if (typeof window.sa_event === 'function') window.sa_event('banner_clic', { banner: banner.id });
+        } catch (e) {
+          // La analítica nunca debe impedir abrir el enlace
+        }
+      });
 
       var imgDesktop = document.createElement('img');
       imgDesktop.className = 'banner-desktop';

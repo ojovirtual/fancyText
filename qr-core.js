@@ -4,6 +4,16 @@
 // Modelo del QR actual (qrcode-generator): getModuleCount() / isDark(fila, columna)
 let qr = null;
 
+// Evento de Simple Analytics. Solo valores fijos definidos en el código: NUNCA texto del usuario,
+// enlaces, teléfonos ni nombres. Un fallo o un bloqueador no debe afectar a la página.
+function trackEvent(name, metadata) {
+  try {
+    if (typeof window.sa_event === 'function') window.sa_event(name, metadata);
+  } catch (e) {
+    // La analítica es opcional
+  }
+}
+
 // Texto en UTF-8 sin BOM: con BOM muchos lectores no reconocen una vCard o una WiFi con acentos
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 
@@ -186,6 +196,7 @@ function downloadQR(format = 'png') {
     const url = URL.createObjectURL(new Blob([qrToSVG(size)], { type: 'image/svg+xml' }));
     triggerDownload(url, name + '.svg');
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    trackEvent('descargar_qr', { formato: 'svg' });
     return;
   }
 
@@ -193,6 +204,7 @@ function downloadQR(format = 'png') {
   canvas.width = canvas.height = size;
   drawQR(canvas.getContext('2d'), 0, 0, size);
   triggerDownload(canvas.toDataURL('image/png'), name + '.png');
+  trackEvent('descargar_qr', { formato: 'png' });
 }
 
 // ---------- Utilidades de dibujo ----------
@@ -342,6 +354,7 @@ function hideCard() {
 function downloadCard() {
   if (!currentCard) return;
   triggerDownload(currentCard.canvas.toDataURL(CARD_TYPE, CARD_QUALITY), currentCard.filename);
+  trackEvent('descargar_qr', { formato: 'tarjeta' });
 }
 
 async function shareCard() {
@@ -349,6 +362,7 @@ async function shareCard() {
   try {
     const file = currentCard.file || await currentCard.ready;
     await navigator.share({ files: [file], title: currentCard.title });
+    trackEvent('compartir', { origen: 'tarjeta_qr' });
   } catch (e) {
     // Cancelar el diálogo no es un error; si no se puede compartir, se descarga
     if (e.name !== 'AbortError') downloadCard();
