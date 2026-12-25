@@ -219,6 +219,12 @@ const MAPS = {
 		[121, '𝔶'], [122, '𝔷']
 	]),
 
+	// Bold Fraktur (gótica negrita) - A-Z (65-90), a-z (97-122): bloque continuo en Unicode
+	frakturbold: new Map([
+		...Array.from({ length: 26 }, (_, i) => [65 + i, String.fromCodePoint(0x1D56C + i)]),
+		...Array.from({ length: 26 }, (_, i) => [97 + i, String.fromCodePoint(0x1D586 + i)])
+	]),
+
 	// Small Caps - A-Z (65-90), a-z (97-122)
 	smallcaps: new Map([
 		// A-Z (mantener mayúsculas normales)
@@ -424,6 +430,7 @@ function getStyleName(style) {
 		circled: 'círculos',
 		squared: 'cuadrados',
 		fraktur: 'gótico',
+		frakturbold: 'gótico negrita',
 		strikethrough: 'tachado',
 		underline: 'subrayado',
 		smallcaps: 'versalitas',
@@ -551,6 +558,59 @@ function bindUI() {
 	});
 }
 
+// --- Galería: el mismo texto en todos los estilos, con un botón Copiar en cada uno ---
+// Cada .gallery-item del HTML lleva data-style y, si es una versión decorada, data-before / data-after
+function styleText(text, style) {
+	if (style === 'strikethrough') return convertWithCombining(text, '\u0336');
+	if (style === 'underline') return convertWithCombining(text, '\u0332');
+	if (style === 'spaced') return splitChars(text.normalize('NFC')).join(' ');
+	return MAPS[style] ? convert(text, style) : text;
+}
+
+// Caracteres tal como se ven: un emoji compuesto (👩‍💻, ❤️, 🇪🇸) no se parte
+function splitChars(text) {
+	if (!window.Intl?.Segmenter) return [...text];
+	return Array.from(new Intl.Segmenter('es').segment(text), (part) => part.segment);
+}
+
+function initGallery() {
+	const input = document.getElementById('gallery-input');
+	if (!input) return;
+	const items = [...document.querySelectorAll('.gallery-item')];
+
+	const render = () => {
+		// Sin texto se enseña el ejemplo de la página
+		const text = input.value.trim() ? input.value : input.dataset.sample;
+		items.forEach(({ dataset, children }) => {
+			const styled = styleText(text, dataset.style);
+			children[0].textContent = (dataset.before || '') + styled + (dataset.after || '');
+		});
+	};
+
+	input.addEventListener('input', render);
+	render();
+}
+
+// Todo lo que se copia con un toque: galería, abecedarios y ejemplos.
+// data-origen y data-style son valores fijos del HTML; nunca se envía el texto
+function initCopyItems() {
+	document.querySelectorAll('[data-copy]').forEach((btn) => {
+		btn.addEventListener('click', async () => {
+			const source = btn.dataset.copy === 'self' ? btn : btn.parentElement.firstElementChild;
+			try {
+				await navigator.clipboard.writeText(source.textContent);
+				toast('¡Copiado!');
+				const metadata = { origen: btn.dataset.origen };
+				const style = btn.dataset.style || btn.parentElement.dataset.style;
+				if (style) metadata.estilo = style;
+				trackEvent('copiar', metadata);
+			} catch (err) {
+				toast('Error al copiar texto');
+			}
+		});
+	});
+}
+
 function toast(msg) {
 	const el = document.createElement('div');
 	el.className = 'toast';
@@ -564,5 +624,7 @@ function toast(msg) {
 // El service worker sirve las páginas desde la red: no hace falta recargar al actualizarse
 // (antes se recargaba la página y se perdía lo escrito en el editor)
 window.addEventListener('DOMContentLoaded', () => {
-	bindUI();
+	if (editor()) bindUI();
+	initGallery();
+	initCopyItems();
 });
