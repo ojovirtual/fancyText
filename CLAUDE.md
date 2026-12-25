@@ -32,9 +32,20 @@ The app uses character mapping via `Map` objects to convert regular characters t
 - Italic: Mathematical Italic characters (𝑨-𝒛)  
 - Monospace: Fullwidth characters (Ａ-ｚ, ０-９)
 
+`frakturbold` (bold Fraktur, U+1D56C) is only offered in `/letras-goticas/` and `/letras-aesthetic/`; it has no button in the editor pages.
+
 Whole links (`https://...`), hashtags (`#tag`) and mentions (`@user`) are left unconverted so they keep working (`TAG_RE` in `app.js`).
 
 ñ and accented letters stay unstyled in every style (`NO_ACCENT_STYLES` in `app.js` contains all of `MAPS`): on Android, a styled Unicode letter followed by a combining mark renders as an empty box. For the same reason, never write a styled letter + combining accent in the HTML (e.g. button labels): use the plain accented vowel (`𝐼𝑡á𝑙𝑖𝑐𝑎`, `𝔊ó𝔱𝔦𝔠𝔬`).
+
+### Gallery (`/letras-goticas/`, `/letras-aesthetic/`)
+
+These two pages have no `#editor`: the visitor types once in `#gallery-input` and sees the text in every style (`initGallery()` in `app.js`).
+
+- `.gallery-item`: one row, with `data-style` (a `MAPS` key, `strikethrough`, `underline` or `spaced`) and, for decorated versions, `data-before` / `data-after`. Its first child must be `.gallery-text`
+- `.copy-row`: same layout with fixed text (whole alphabets and examples); it is not re-rendered
+- `[data-copy]` buttons (`initCopyItems()`): `self` copies the button's own text (alphabet letters), `row` copies the first child of the row. `data-origen` is required
+- The HTML already contains the sample (`data-sample`) converted, so it shows without JavaScript. Generate styled text with the functions in `app.js`, not by hand
 
 ### Analytics (Simple Analytics)
 
@@ -44,7 +55,7 @@ Whole links (`https://...`), hashtags (`#tag`) and mentions (`@user`) are left u
 
 | Event | When | Metadata |
 |---|---|---|
-| `copiar` | Successful copy | `origen`: `boton`, `manual`, `boton_compartir` (editor: share unavailable, text copied instead), `espacio_invisible`, `invertir_texto`, `separadores`, `simbolos`, `vikingas`, `enlace_whatsapp`. The editor also sends `estilo` |
+| `copiar` | Successful copy | `origen`: `boton`, `manual`, `boton_compartir` (editor: share unavailable, text copied instead), `espacio_invisible`, `invertir_texto`, `separadores`, `simbolos`, `vikingas`, `enlace_whatsapp`, `galeria`, `abecedario`, `ejemplo`. The editor, the gallery and the alphabets also send `estilo` |
 | `compartir` | `navigator.share` resolves (not when cancelled) | `origen`: `editor`, `vikingas`, `tarjeta_qr` |
 | `descargar_qr` | QR downloaded | `formato`: `png`, `svg`, `tarjeta` |
 | `banner_clic` | Sponsored banner clicked | `banner`: its `id` in `banner/bannerConfig.json` |
