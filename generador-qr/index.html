@@ -369,7 +369,7 @@
         <li>Descarga en PNG para imágenes o SVG para impresión vectorial</li>
       </ol>
 
-      <p><strong>Truco:</strong> enlaza a <code>fancytext.com.es/generador-qr/?url=https://tuweb.com</code> y el generador se abrirá con el QR de tu web ya creado, listo para descargar.</p>
+      <p><strong>Truco:</strong> enlaza a <code>fancytext.com.es/generador-qr/#url=https://tuweb.com</code> y el generador se abrirá con el QR de tu web ya creado, listo para descargar.</p>
 
       <h3>Usos populares de códigos QR</h3>
       <ul>
@@ -630,12 +630,16 @@
       }
     }
 
-    // Enlace directo: /generador-qr/?url=https://tuweb.com (o ?texto=...) abre el generador con el QR hecho
-    (function prefillFromQuery() {
-      const params = new URLSearchParams(location.search);
+    // Enlace directo: /generador-qr/#url=https://tuweb.com (o #texto=...) abre el generador con el QR hecho.
+    // Lo que va tras # no se envía al servidor. Los enlaces antiguos con ? siguen funcionando.
+    function prefillFromLink() {
+      const hash = new URLSearchParams(location.hash.slice(1));
+      const params = hash.has('url') || hash.has('texto') ? hash : new URLSearchParams(location.search);
       const url = params.get('url');
       const texto = params.get('texto');
       if (url) {
+        document.getElementById('qr-type').value = 'url';
+        toggleQRType();
         document.getElementById('url-input').value = url;
         generateQRCode(true);
       } else if (texto) {
@@ -644,7 +648,9 @@
         document.getElementById('text-input').value = texto;
         generateQRCode(true);
       }
-    })();
+    }
+    prefillFromLink();
+    window.addEventListener('hashchange', prefillFromLink);
   </script>
 
   <!-- Service Worker y Analytics -->

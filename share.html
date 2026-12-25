@@ -98,11 +98,12 @@
 <script type="module" src="/app.js?v=6.1.0"></script>
   <script>
     // Si lo compartido incluye un enlace, ofrece crear su código QR
+    // (tras # y no tras ?: el navegador no envía esa parte al servidor)
     window.addEventListener('fancy:input-ready', () => {
       const match = document.getElementById('editor').value.match(/https?:\/\/[^\s]+/i);
       const link = document.getElementById('share-qr');
       link.style.display = match ? '' : 'none';
-      if (match) link.href = '/generador-qr/?url=' + encodeURIComponent(match[0]);
+      if (match) link.href = '/generador-qr/#url=' + encodeURIComponent(match[0]);
     });
 
     // Intento 1: BroadcastChannel (desde el SW)
