@@ -21,6 +21,8 @@ FancyText is a Progressive Web App (PWA) that converts regular text to styled Un
 - `sw.js` - Service worker: network-first for pages and unversioned assets (falls back to the cached copy offline or after 4 s), cache-first for `?v=` assets; precaches every page for offline use and handles Web Share Target requests
 - `qr-core.js` - Shared QR logic for `/generador-qr/`, `/qr-wifi/` and `/qr-whatsapp/` (URL validation, rendering with qrcode-generator in UTF-8 without BOM, PNG/SVG download with quiet zone)
 - `scripts/og-images.py` - Generates the 1200x630 Open Graph images in `og/` (dev only, not shipped)
+- `aviso-legal/`, `privacidad/` - Legal pages, linked only from the footer (sitemap priority 0.3 because they are not in the menu)
+- `banner/bannerConfig.json` - Sponsored banners; each needs an `id`. `#sponsored-banner` has a fixed `min-height` in `styles.css` that matches 728x90 / 320x50 images
 - `manifest.webmanifest` - PWA configuration with share target registration
 
 ### Text Conversion System
@@ -31,6 +33,23 @@ The app uses character mapping via `Map` objects to convert regular characters t
 - Monospace: Fullwidth characters (Ａ-ｚ, ０-９)
 
 Whole links (`https://...`), hashtags (`#tag`) and mentions (`@user`) are left unconverted so they keep working (`TAG_RE` in `app.js`).
+
+ñ and accented letters are split into letter + combining mark, the letter is mapped and the mark is put back. Styles in `NO_ACCENT_STYLES` (circled, squared, inverted) keep the original letter because the mark renders badly there.
+
+### Analytics (Simple Analytics)
+
+`update-nav.js` puts the script and the `sa_event` queue stub in the `<head>` of every page. Never add the tag by hand. `share.html` has no analytics on purpose: it receives text shared by the user.
+
+**Never send user text, results, links, phone numbers, names or WiFi data in an event.** Metadata only carries fixed values defined in the code. Each file wraps `window.sa_event` in `trackEvent()` (try/catch), so a blocker or a failure never breaks the action.
+
+| Event | When | Metadata |
+|---|---|---|
+| `copiar` | Successful copy | `origen`: `boton`, `manual`, `boton_compartir` (editor: share unavailable, text copied instead), `espacio_invisible`, `invertir_texto`, `separadores`, `simbolos`, `vikingas`, `enlace_whatsapp`. The editor also sends `estilo` |
+| `compartir` | `navigator.share` resolves (not when cancelled) | `origen`: `editor`, `vikingas`, `tarjeta_qr` |
+| `descargar_qr` | QR downloaded | `formato`: `png`, `svg`, `tarjeta` |
+| `banner_clic` | Sponsored banner clicked | `banner`: its `id` in `banner/bannerConfig.json` |
+
+If you add an event, a third-party service or any storage, update `/privacidad/`.
 
 ### PWA Share Target Flow
 
@@ -45,7 +64,7 @@ Since this is a vanilla JavaScript PWA with no build system:
 - Serve files with a local HTTP server (e.g., `python -m http.server` or `npx serve .`)
 - Test PWA features require HTTPS (use ngrok or similar for mobile testing)
 - Any change to `styles.css`, `app.js`, `tools.js`, `qr-core.js` or `sponsored-banner.js` needs a `CACHE_VERSION` bump in `sw.js` (they are cached by `?v=` URL forever). When testing in a browser, unregister the service worker and clear caches first
-- Shared nav and footer live in `nav-component.html`. After editing it, adding a page, or bumping `CACHE_VERSION` in `sw.js`, run `node update-nav.js`: it syncs nav/footer/sponsored banner into every page, pins Alpine.js and appends `?v=<CACHE_VERSION>` to `styles.css`, `app.js`, `tools.js` and `sponsored-banner.js` (also in `sw.js`)
+- Shared nav and footer live in `nav-component.html`. After editing it, adding a page, or bumping `CACHE_VERSION` in `sw.js`, run `node update-nav.js`: it syncs nav/footer/sponsored banner and the analytics block into every page, pins Alpine.js and appends `?v=<CACHE_VERSION>` to `styles.css`, `app.js`, `tools.js` and `sponsored-banner.js` (also in `sw.js`)
 - Test nginx changes with the real image: `docker build -t fancytext-test . && docker run --rm -p 8766:80 fancytext-test`
 
 ## Testing
