@@ -9,14 +9,6 @@
     "openInNewTab": true
   },
   {
-    "enabled": true,
-    "desktopImage": "/banner/valionz_728x90.webp",
-    "mobileImage": "/banner/valionz_320x50.gif",
-    "linkUrl": "https://valionz.com",
-    "altText": "Espacio Patrocinado - Valionz",
-    "openInNewTab": true
-  },
-  {
     "id": "automia",
     "enabled": true,
     "desktopImage": "/banner/banner_automia_728x90.webp",
