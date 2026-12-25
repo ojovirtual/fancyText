@@ -58,6 +58,8 @@ No automated test framework is configured. Test manually by:
 
 ## Deployment
 
+**To publish to production: commit and push to `main`.** Railway deploys it automatically; there is no other step. Every push to `main` is therefore live, so test first.
+
 ### Railway Deployment
 
 The project includes Docker configuration for deployment on Railway:
