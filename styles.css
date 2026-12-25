@@ -650,6 +650,11 @@ button:active, .link:active {
   color: var(--fg);
 }
 
+.seo-content p a:not([class]),
+.seo-content li a:not([class]) {
+  color: var(--accent);
+}
+
 .seo-content strong {
   color: var(--accent);
   font-weight: 600;
