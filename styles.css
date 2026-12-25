@@ -1530,6 +1530,12 @@ select option {
 }
 
 /* Sponsored Banner */
+/* Altura reservada: el banner llega después (bannerConfig.json) y no debe empujar el contenido.
+   Medida real: 6 + 14 (etiqueta) + 4 + imagen (90 o 50) + 2 (borde) + 10 */
+#sponsored-banner {
+  min-height: 126px;
+}
+
 .sponsored-banner-section {
   display: flex;
   flex-direction: column;
@@ -1539,6 +1545,7 @@ select option {
 
 .sponsored-banner-label {
   font-size: 10px;
+  line-height: 14px;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -1566,6 +1573,9 @@ select option {
 }
 
 @media (max-width: 768px) {
+  #sponsored-banner {
+    min-height: 86px;
+  }
   .banner-desktop {
     display: none;
   }
