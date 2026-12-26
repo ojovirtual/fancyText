@@ -48,6 +48,7 @@ These two pages have no `#editor`: the visitor types once in `#gallery-input` an
 - `.gallery-item`: one row, with `data-style` (a `MAPS` key, `strikethrough`, `underline` or `spaced`) and, for decorated versions, `data-before` / `data-after`. Its first child must be `.gallery-text`
 - `.copy-row`: same layout with fixed text (whole alphabets and examples); it is not re-rendered
 - `[data-copy]` buttons (`initCopyItems()`): `self` copies the button's own text (alphabet letters), `row` copies the first child of the row. `data-origen` is required
+- `/letras-circulo/`, `/letras-cuadrado/` and `/texto-tachado/` are editor pages that also use `.copy-row` and `.alphabet`. Sets that are not in `MAPS` (black circles, numbers 10 to 50, keycaps) have no `data-style`
 - The HTML already contains the sample (`data-sample`) converted, so it shows without JavaScript. Generate styled text with the functions in `app.js`, not by hand
 
 ### Post preview and templates (`/negrita-facebook/`)
