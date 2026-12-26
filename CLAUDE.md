@@ -61,7 +61,7 @@ An editor page with only six styles, plus a live preview of the post and ready-m
 
 ### Affiliate notice after copying (`#after-copy`)
 
-Two-month trial of a Metricool affiliate link, only in `index.html` and `/cursiva-instagram/`. The `<aside id="after-copy">` sits right after `.actions`, starts `hidden` and is shown by `showAfterCopy()` after a successful tap on the copy button. Closing it lasts until the page is reloaded: nothing is stored on the device.
+Two-month trial of a Metricool affiliate link, only in `index.html` and `/cursiva-instagram/`. The `<aside id="after-copy">` sits between `#editor` and `.style-toolbar`, starts `hidden` and is shown by `showAfterCopy()` after any copy from the editor: the copy button or a manual copy (about 6 in 10 copies were manual in December 2026). The first time, the page scrolls to it if it is out of view (the copy button is well below it on mobile), so `promo_vista` means it was on screen. Closing it lasts until the page is reloaded: nothing is stored on the device.
 
 - It must keep the word "Publicidad", the commission text and `rel="sponsored"`. No Metricool script, image or pixel: only a link
 - To remove it: delete the `<aside>` from both pages, `showAfterCopy()`, `initAfterCopy()` and their calls in `app.js`, the `.after-copy` rules in `styles.css`, the Metricool texts in `/aviso-legal/` and `/privacidad/`, and its events below
@@ -79,8 +79,8 @@ Two-month trial of a Metricool affiliate link, only in `index.html` and `/cursiv
 | `descargar_qr` | QR downloaded | `formato`: `png`, `svg`, `tarjeta` |
 | `usar_plantilla` | Template loaded into the editor | `plantilla`: `venta`, `alquiler`, `oferta`, `evento`, `horario`, `empleo`, `perdido`, `grupo` |
 | `banner_clic` | Sponsored banner clicked | `banner`: its `id` in `banner/bannerConfig.json` |
-| `promo_vista` | Affiliate notice shown, once per page load | `promo`: `metricool` |
-| `promo_clic` | Affiliate link clicked | `promo`: `metricool` |
+| `promo_vista` | Affiliate notice shown, once per page load | `promo`: `metricool`; `origen` (since 6.5.0): `boton`, `manual` |
+| `promo_clic` | Affiliate link clicked | `promo`: `metricool`; `origen`: that of the `promo_vista` |
 
 If you add an event, a third-party service or any storage, update `/privacidad/`.
 

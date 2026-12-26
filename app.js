@@ -493,7 +493,7 @@ async function copyText() {
 		await navigator.clipboard.writeText(text);
 		toast('¡Texto copiado al portapapeles!');
 		trackEvent('copiar', { origen: 'boton', estilo: lastStyle });
-		showAfterCopy();
+		showAfterCopy('boton');
 	} catch (err) {
 		toast('Error al copiar texto');
 	}
@@ -548,6 +548,7 @@ function bindUI() {
 	textarea.addEventListener('copy', () => {
 		if (textarea.selectionStart === textarea.selectionEnd) return;
 		trackEvent('copiar', { origen: 'manual', estilo: lastStyle });
+		showAfterCopy('manual');
 	});
 	
 	// Atajos de teclado
@@ -678,27 +679,32 @@ function initPostPreview() {
 // Solo en las páginas que tienen #after-copy. No guarda nada en el dispositivo:
 // si se cierra, no vuelve a salir hasta recargar la página
 let promoClosed = false;
-let promoSeen = false;
+let promoOrigin = '';
 
-function showAfterCopy() {
+// origin: cómo se copió ('boton' o 'manual')
+function showAfterCopy(origin) {
 	const promo = document.getElementById('after-copy');
 	if (!promo || promoClosed) return;
 	promo.hidden = false;
-	if (promoSeen) return;
-	promoSeen = true;
-	trackEvent('promo_vista', { promo: promo.dataset.promo });
+	if (promoOrigin) return;
+	promoOrigin = origin;
+	// Con el botón de copiar, el aviso queda más arriba, normalmente fuera de la pantalla
+	const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+	promo.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+	trackEvent('promo_vista', { promo: promo.dataset.promo, origen: promoOrigin });
 }
 
 function initAfterCopy() {
 	const promo = document.getElementById('after-copy');
 	if (!promo) return;
 	promo.querySelector('a').addEventListener('click', () => {
-		trackEvent('promo_clic', { promo: promo.dataset.promo });
+		trackEvent('promo_clic', { promo: promo.dataset.promo, origen: promoOrigin });
 	});
 	promo.querySelector('button').addEventListener('click', () => {
 		promoClosed = true;
 		promo.hidden = true;
-		document.getElementById('copy').focus();
+		// Sin desplazar la página: al copiar a mano el botón puede estar fuera de la pantalla
+		document.getElementById('copy').focus({ preventScroll: true });
 	});
 }
 
