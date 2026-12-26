@@ -23,7 +23,7 @@ FancyText is a Progressive Web App (PWA) that converts regular text to styled Un
 - `scripts/og-images.py` - Generates the 1200x630 Open Graph images in `og/` (dev only, not shipped)
 - `aviso-legal/`, `privacidad/` - Legal pages, linked only from the footer (sitemap priority 0.3 because they are not in the menu)
 - `banner/bannerConfig.json` - Sponsored banners; each needs an `id`. One enabled banner is picked at random per page load. Only the Metricool affiliate banner is enabled; the AutomIA ones are off because visitors of this site are not its customers. `affiliate: true` labels the banner as "Publicidad · Enlace de afiliado", sets `rel="sponsored"` and adds no `utm_source` (the link loses it when it redirects). If you change the advertiser, update `/aviso-legal/` and `/privacidad/`. `#sponsored-banner` has a fixed `min-height` in `styles.css` that matches 728x90 / 320x50 images
-- `ads.txt` - Google AdSense seller line, also used to verify the site. It loads nothing in the browser: there is no AdSense script. Do not add one without a Google-certified consent message and an update of `/privacidad/`
+- `ads.txt` - Google AdSense seller line, also used to verify the site. It loads nothing in the browser. The AdSense script is only added by the cookie notice switch (see "Cookie notice")
 - `manifest.webmanifest` - PWA configuration with share target registration
 
 ### Text Conversion System
@@ -85,6 +85,26 @@ Two-month trial of a Metricool affiliate link, only in `index.html` and `/cursiv
 | `promo_clic` | Affiliate link clicked | `promo`: `metricool`; `origen`: that of the `promo_vista` |
 
 If you add an event, a third-party service or any storage, update `/privacidad/`.
+
+### Cookie notice (Google AdSense)
+
+Off until AdSense approves the site. The switch is `cookieNotice` in `consent-config.json`: set it to `true` or `false`, run `node update-nav.js` and publish. No `CACHE_VERSION` bump is needed (only HTML changes).
+
+The notice itself is Google's own certified message (AdSense > Privacy & messaging): texts, buttons and colours are edited there, not here. Do not replace it with a home-made banner: only certified ones can serve personalised ads. `consent-component.html` holds what the switch adds:
+
+- `head`: the AdSense script and the logic of the "Configurar cookies" link. The link is only shown where GDPR applies. `/#configurar-cookies` opens the notice from another page
+- `footer`: that link, placed where `nav-component.html` has `<!-- cookies -->`
+- `resumen`, `servicios`, `cookies`, `base`: the texts of `/privacidad/`, each with an `on` and an `off` version. Edit them here, not between the markers of `privacidad/index.html`. The date of the page changes by itself when these texts do
+
+Never load it on the pages in `NO_CONSENT_PAGES` (`update-nav.js`): legal pages, 404 and the three QR pages (WiFi keys, phone numbers, contacts), nor on `share.html`. For the same reason `/generador-qr/` moves the content of old `?texto=` links to `#`, so it is not in the referrer of the next page. AdSense tags added by hand are removed by `update-nav.js`.
+
+To turn it on:
+
+1. AdSense > Privacy & messaging > European regulations: create the message with three options ("Consentir", "No consentir", "Gestionar opciones"), the first two with the same size and colour weight (AEPD guide), Spanish, privacy URL `https://fancytext.com.es/privacidad/`, and publish it. Keep automatic ads off
+2. `cookieNotice: true`, `node update-nav.js`, publish
+3. Check live with `/?fc=alwaysshow&fctype=gdpr` in a private window: reject, reopen from the footer, accept. Check in the browser tools which cookies appear before choosing (Google does not document it) and whether Google also adds its own link to change the choice (then keep only one)
+
+Review it when Google or the AEPD change their rules, when an ad provider or a page with personal data is added, and once a year.
 
 ### PWA Share Target Flow
 

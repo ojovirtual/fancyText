@@ -8,6 +8,7 @@
  *  - Metadatos para redes sociales (Open Graph + Twitter) con la imagen de /og/<página>.png
  *  - Datos estructurados (WebApplication + BreadcrumbList) en las páginas que no tienen
  *  - Simple Analytics en el <head> (no en share.html: recibe texto compartido por el usuario)
+ *  - Aviso de cookies de Google (consent-component.html), solo si cookieNotice es true en consent-config.json
  *  - Bloque de herramientas relacionadas al final de cada página (enlaces internos)
  *  - sitemap.xml (lastmod según git) y la lista de páginas que precachea sw.js
  *
@@ -224,6 +225,59 @@ function syncAnalytics(content, eol) {
   return content.replace(/[ \t]*<\/head>/, () => block + eol + '</head>');
 }
 
+// Aviso de cookies de Google: se activa o desactiva en consent-config.json
+const CONSENT_START = '<!-- Aviso de cookies (generado por update-nav.js) -->';
+const CONSENT_END = '<!-- /Aviso de cookies -->';
+// Sin Google: páginas legales y de error, y las de QR (claves WiFi, teléfonos, contactos, texto en la dirección)
+const NO_CONSENT_PAGES = ['404', 'aviso-legal', 'privacidad', 'generador-qr', 'qr-wifi', 'qr-whatsapp'];
+
+const consent = JSON.parse(read('consent-config.json'));
+if (typeof consent.cookieNotice !== 'boolean') {
+  throw new Error('consent-config.json: "cookieNotice" tiene que ser true o false, sin comillas');
+}
+if (!/^ca-pub-\d{16}$/.test(consent.adsenseClient) || !read('ads.txt').includes(consent.adsenseClient.slice(3))) {
+  throw new Error('consent-config.json: "adsenseClient" no coincide con ads.txt');
+}
+const consentComponent = read('consent-component.html').replace(/\r\n/g, '\n');
+
+function consentBlock(name) {
+  const start = `<!-- bloque:${name} -->\n`;
+  const from = consentComponent.indexOf(start);
+  if (from === -1) throw new Error(`Falta el bloque "${name}" en consent-component.html`);
+  const body = from + start.length;
+  return consentComponent.slice(body, consentComponent.indexOf('<!-- /bloque -->', body))
+    .replace('{{client}}', consent.adsenseClient);
+}
+
+const hasConsent = (file) => consent.cookieNotice
+  && !NO_CONSENT_PAGES.includes(file.includes('/') ? path.dirname(file) : path.basename(file, '.html'));
+
+// Enlace «Configurar cookies» del pie, solo donde se carga el aviso
+const pageFooter = (file) => footerHTML.replace(/[ \t]*<!-- cookies -->\r?\n/, () => (hasConsent(file) ? consentBlock('footer') : ''));
+
+function syncConsent(content, file, eol) {
+  content = removeBlock(content, CONSENT_START, CONSENT_END);
+  // Quita etiquetas de AdSense puestas a mano: sin el aviso no debe cargarse nada de Google
+  content = content.replace(/^[ \t]*<script[^>]*pagead2\.googlesyndication\.com[^>]*><\/script>[ \t]*\r?\n/gm, '');
+  if (!hasConsent(file)) return content;
+  const block = `  ${CONSENT_START}\n${consentBlock('head')}  ${CONSENT_END}\n`.replace(/\n/g, eol);
+  return content.replace(/[ \t]*<\/head>/, () => block + '</head>');
+}
+
+// La política de privacidad cambia a la vez que el aviso, con su fecha
+function syncPrivacy(content, eol) {
+  const before = content;
+  for (const name of ['resumen', 'servicios', 'cookies', 'base']) {
+    const re = new RegExp(`(<!-- ${name} \\(generado por update-nav\\.js\\) -->\\r?\\n)[\\s\\S]*?([ \\t]*<!-- /${name} -->)`);
+    if (!re.test(content)) throw new Error(`Faltan las marcas "${name}" en privacidad/index.html`);
+    const html = consentBlock(`${name}:${consent.cookieNotice ? 'on' : 'off'}`).replace(/\n/g, eol);
+    content = content.replace(re, (m, start, end) => start + html + end);
+  }
+  if (content === before) return content;
+  const date = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' });
+  return content.replace(/(Última actualización: )[^<]*/, (m, label) => label + date);
+}
+
 function updateFile(file) {
   const filePath = path.join(ROOT, file);
   let content = fs.readFileSync(filePath, 'utf8');
@@ -243,7 +297,7 @@ function updateFile(file) {
   content = content.replace(/<nav class="main-nav"[\s\S]*?<\/nav>/, () => withEol(pageNav));
 
   if (/<footer>[\s\S]*?<\/footer>/.test(content)) {
-    content = content.replace(/<footer>[\s\S]*?<\/footer>/, () => withEol(footerHTML));
+    content = content.replace(/<footer>[\s\S]*?<\/footer>/, () => withEol(pageFooter(file)));
   } else {
     console.log(`⚠️  No se encontró footer en: ${file}`);
   }
@@ -255,6 +309,8 @@ function updateFile(file) {
   content = content.replace(/alpinejs@[^/]+\/dist/g, `alpinejs@${ALPINE_VERSION}/dist`);
   content = versionAssets(content);
   content = syncAnalytics(content, eol);
+  content = syncConsent(content, file, eol);
+  if (file === 'privacidad/index.html') content = syncPrivacy(content, eol);
 
   if (file !== '404.html') {
     content = syncSocial(content, file, eol);
@@ -329,7 +385,7 @@ function writeSitemap() {
   }
 }
 
-console.log(`🚀 Sincronizando ${pages.length} páginas (recursos v${version})...\n`);
+console.log(`🚀 Sincronizando ${pages.length} páginas (recursos v${version}, aviso de cookies ${consent.cookieNotice ? 'ACTIVADO' : 'desactivado'})...\n`);
 pages.forEach(updateFile);
 updateAssetsOnly('share.html');
 

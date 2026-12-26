@@ -654,6 +654,18 @@
         generateQRCode(true);
       }
     }
+    // Enlaces antiguos: pasa el contenido de ? a #, para que otras páginas no lo reciban como página de origen
+    (function moveQueryToHash() {
+      const query = new URLSearchParams(location.search);
+      const moved = new URLSearchParams();
+      for (const key of ['url', 'texto']) {
+        if (query.has(key)) moved.set(key, query.get(key));
+        query.delete(key);
+      }
+      if (!moved.toString()) return;
+      const rest = query.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + (location.hash || '#' + moved));
+    })();
     prefillFromLink();
     window.addEventListener('hashchange', prefillFromLink);
   </script>

@@ -1,0 +1,81 @@
+<!--
+  Partes del aviso de cookies. update-nav.js las pone o las quita según "cookieNotice" en consent-config.json.
+  No se sirve en producción. El aviso en sí (textos, botones, colores) lo pinta Google y se configura en
+  AdSense > Privacidad y mensajes.
+  Cada bloque va entre "bloque:nombre" y "/bloque". Los de privacidad tienen versión on (con aviso) y off (sin él).
+-->
+
+<!-- bloque:head -->
+  <script>
+    // Enlace «Configurar cookies»: solo se ve donde se aplica el RGPD y vuelve a abrir el aviso de Google
+    (function () {
+      var fc = window.googlefc = window.googlefc || {};
+      fc.callbackQueue = fc.callbackQueue || [];
+      function reopen() { window.googlefc.showRevocationMessage(); }
+      function whenParsed(fn) {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+        else fn();
+      }
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest || !e.target.closest('[data-cookie-settings] a')) return;
+        e.preventDefault();
+        reopen();
+      });
+      fc.callbackQueue.push({
+        CONSENT_API_READY: function () {
+          window.__tcfapi('addEventListener', 0, function (data, ok) {
+            if (!ok || !data || !data.gdprApplies) return;
+            whenParsed(function () {
+              var item = document.querySelector('[data-cookie-settings]');
+              if (item) item.hidden = false;
+            });
+            // La política de privacidad enlaza a /#configurar-cookies porque allí no se carga el aviso
+            if (location.hash !== '#configurar-cookies') return;
+            history.replaceState(null, '', location.pathname + location.search);
+            if (data.eventStatus === 'tcloaded') reopen();
+          });
+        }
+      });
+    })();
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{client}}" crossorigin="anonymous"></script>
+<!-- /bloque -->
+
+<!-- bloque:footer -->
+          <li data-cookie-settings hidden><a href="/#configurar-cookies">Configurar cookies</a></li>
+<!-- /bloque -->
+
+<!-- bloque:resumen:off -->
+        <li>No usamos cookies. Medimos las visitas con Simple Analytics, sin incluir nunca lo que escribes.</li>
+<!-- /bloque -->
+
+<!-- bloque:resumen:on -->
+        <li>Medimos las visitas con Simple Analytics, sin cookies y sin incluir nunca lo que escribes.</li>
+        <li>Mostramos publicidad de Google, que puede usar cookies. Si nos visitas desde el Espacio Económico Europeo, el Reino Unido o Suiza, te preguntamos antes y puedes cambiar de opinión cuando quieras.</li>
+<!-- /bloque -->
+
+<!-- bloque:servicios:off -->
+<!-- /bloque -->
+
+<!-- bloque:servicios:on -->
+        <li><strong>Google AdSense</strong>: publicidad y aviso de cookies. <a href="https://policies.google.com/technologies/partner-sites?hl=es" target="_blank" rel="noopener">Cómo usa Google los datos de las webs que usan sus servicios</a>.</li>
+<!-- /bloque -->
+
+<!-- bloque:cookies:off -->
+<!-- /bloque -->
+
+<!-- bloque:cookies:on -->
+      <h2 id="cookies">Cookies y publicidad de Google</h2>
+      <p>FancyText no crea cookies propias. Google y las empresas de publicidad con las que trabaja pueden guardar y leer cookies u otros identificadores en tu dispositivo para mostrar anuncios, adaptarlos a tus intereses, limitar cuántas veces los ves, medir su resultado y evitar el fraude. Para ello también reciben tu dirección IP, datos técnicos del navegador y la página que visitas.</p>
+      <p>Si nos visitas desde el Espacio Económico Europeo, el Reino Unido o Suiza, la primera vez verás un aviso de Google para aceptar, rechazar o elegir opciones. En ese aviso puedes consultar la lista de empresas, qué hace cada una y cuánto duran sus cookies. La web funciona igual si rechazas.</p>
+      <p>Para cambiar tu decisión, pulsa <a href="/#configurar-cookies">Configurar cookies</a>, que también está al pie de las páginas con publicidad. Además, puedes borrar las cookies en tu navegador y ajustar los anuncios en <a href="https://myadcenter.google.com/" target="_blank" rel="noopener">Mi centro de anuncios de Google</a>.</p>
+      <p>No cargamos la publicidad de Google en las páginas de códigos QR ni en la que recibe textos compartidos desde otras aplicaciones, porque ahí puede haber teléfonos, contactos o claves WiFi. Tampoco en el aviso legal ni en esta política.</p>
+
+<!-- /bloque -->
+
+<!-- bloque:base:off -->
+<!-- /bloque -->
+
+<!-- bloque:base:on -->
+      <p>Las cookies y los datos para publicidad que dependen de tu permiso se tratan con tu consentimiento (artículo 6.1.a del RGPD). Puedes retirarlo en cualquier momento, sin que afecte a lo ya tratado.</p>
+<!-- /bloque -->

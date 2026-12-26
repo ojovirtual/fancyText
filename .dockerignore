@@ -13,6 +13,8 @@ Dockerfile
 .dockerignore
 update-nav.js
 nav-component.html
+consent-component.html
+consent-config.json
 test-fonts.html
 scripts
 
