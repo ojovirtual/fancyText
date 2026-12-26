@@ -3,8 +3,8 @@
     "id": "metricool",
     "enabled": true,
     "affiliate": true,
-    "desktopImage": "/banner/banner_metricool_728x90.webp",
-    "mobileImage": "/banner/banner_metricool_320x50.webp",
+    "desktopImage": "/banner/banner_metricool_logo_728x90.webp",
+    "mobileImage": "/banner/banner_metricool_logo_320x50.webp",
     "linkUrl": "https://i.mtr.cool/fancytext",
     "altText": "Programa tus publicaciones en redes con Metricool. Plan gratuito para Instagram y Facebook",
     "openInNewTab": true
