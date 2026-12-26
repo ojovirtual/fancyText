@@ -1,7 +1,17 @@
 [
   {
-    "id": "chatbots",
+    "id": "metricool",
     "enabled": true,
+    "affiliate": true,
+    "desktopImage": "/banner/banner_metricool_728x90.webp",
+    "mobileImage": "/banner/banner_metricool_320x50.webp",
+    "linkUrl": "https://i.mtr.cool/fancytext",
+    "altText": "Programa tus publicaciones en redes con Metricool. Plan gratuito para Instagram y Facebook",
+    "openInNewTab": true
+  },
+  {
+    "id": "chatbots",
+    "enabled": false,
     "desktopImage": "/banner/banner_chatbot_728x90.webp",
     "mobileImage": "/banner/banner_chatbot_320x50.webp",
     "linkUrl": "https://www.automia.es/servicios/chatbots.html",
@@ -10,7 +20,7 @@
   },
   {
     "id": "automia",
-    "enabled": true,
+    "enabled": false,
     "desktopImage": "/banner/banner_automia_728x90.webp",
     "mobileImage": "/banner/banner_automia_320x50.webp",
     "linkUrl": "https://automia.es",

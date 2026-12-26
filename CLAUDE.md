@@ -22,7 +22,7 @@ FancyText is a Progressive Web App (PWA) that converts regular text to styled Un
 - `qr-core.js` - Shared QR logic for `/generador-qr/`, `/qr-wifi/` and `/qr-whatsapp/` (URL validation, rendering with qrcode-generator in UTF-8 without BOM, PNG/SVG download with quiet zone)
 - `scripts/og-images.py` - Generates the 1200x630 Open Graph images in `og/` (dev only, not shipped)
 - `aviso-legal/`, `privacidad/` - Legal pages, linked only from the footer (sitemap priority 0.3 because they are not in the menu)
-- `banner/bannerConfig.json` - Sponsored banners; each needs an `id`. `#sponsored-banner` has a fixed `min-height` in `styles.css` that matches 728x90 / 320x50 images
+- `banner/bannerConfig.json` - Sponsored banners; each needs an `id`. One enabled banner is picked at random per page load. Only the Metricool affiliate banner is enabled; the AutomIA ones are off because visitors of this site are not its customers. `affiliate: true` labels the banner as "Publicidad · Enlace de afiliado", sets `rel="sponsored"` and adds no `utm_source` (the link loses it when it redirects). If you change the advertiser, update `/aviso-legal/` and `/privacidad/`. `#sponsored-banner` has a fixed `min-height` in `styles.css` that matches 728x90 / 320x50 images
 - `manifest.webmanifest` - PWA configuration with share target registration
 
 ### Text Conversion System
@@ -64,7 +64,7 @@ An editor page with only six styles, plus a live preview of the post and ready-m
 Two-month trial of a Metricool affiliate link, only in `index.html` and `/cursiva-instagram/`. The `<aside id="after-copy">` sits between `#editor` and `.style-toolbar`, starts `hidden` and is shown by `showAfterCopy()` after any copy from the editor: the copy button or a manual copy (about 6 in 10 copies were manual in December 2026). The first time, the page scrolls to it if it is out of view (the copy button is well below it on mobile), so `promo_vista` means it was on screen. Closing it lasts until the page is reloaded: nothing is stored on the device.
 
 - It must keep the word "Publicidad", the commission text and `rel="sponsored"`. No Metricool script, image or pixel: only a link
-- To remove it: delete the `<aside>` from both pages, `showAfterCopy()`, `initAfterCopy()` and their calls in `app.js`, the `.after-copy` rules in `styles.css`, the Metricool texts in `/aviso-legal/` and `/privacidad/`, and its events below
+- To remove it: delete the `<aside>` from both pages, `showAfterCopy()`, `initAfterCopy()` and their calls in `app.js`, the `.after-copy` rules in `styles.css`, the mentions of the notice in `/aviso-legal/` and `/privacidad/` (the top banner uses the same affiliate link and has its own mention), and its events below
 
 ### Analytics (Simple Analytics)
 

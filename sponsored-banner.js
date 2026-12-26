@@ -14,16 +14,18 @@
 
       var label = document.createElement('div');
       label.className = 'sponsored-banner-label';
-      label.textContent = 'Espacio Patrocinado';
+      label.textContent = banner.affiliate ? 'Publicidad · Enlace de afiliado' : 'Espacio Patrocinado';
 
       var link = document.createElement('a');
       var url = new URL(banner.linkUrl);
-      url.searchParams.set('utm_source', 'fancytext_com_es');
+      // Los enlaces de afiliado ya identifican la web y pierden la etiqueta al redirigir
+      if (!banner.affiliate) url.searchParams.set('utm_source', 'fancytext_com_es');
       link.href = url.toString();
       if (banner.openInNewTab) {
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
       }
+      if (banner.affiliate) link.rel = 'sponsored noopener';
       // El banner se añade después de cargar la página: los eventos automáticos de Simple Analytics no lo ven
       link.addEventListener('click', function () {
         try {
