@@ -10,6 +10,16 @@
     "openInNewTab": true
   },
   {
+    "id": "dinahosting",
+    "enabled": true,
+    "affiliate": true,
+    "desktopImage": "/banner/banner_dinahosting_728x90.jpg",
+    "mobileImage": "/banner/banner_dinahosting_320x50.jpg",
+    "linkUrl": "https://dinahosting.com/?affref=6B3239B8E8F51",
+    "altText": "Dinahosting: dominios y alojamiento web",
+    "openInNewTab": true
+  },
+  {
     "id": "chatbots",
     "enabled": false,
     "desktopImage": "/banner/banner_chatbot_728x90.webp",
